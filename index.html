@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamera Web App</title>
+    <!-- Telegram Web App Script -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        body { font-family: sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex flex-col items-center justify-center min-h-screen p-4">
+
+    <h1 class="text-xl font-bold mb-4">Selfi tushish</h1>
+    
+    <!-- Kamera oynasi -->
+    <video id="video" autoplay playsinline class="w-full max-w-sm rounded-lg border-2 border-blue-500 bg-black mb-4"></video>
+    <canvas id="canvas" class="hidden"></canvas>
+
+    <!-- Rasmga olish tugmasi -->
+    <button id="capture-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-all transform active:scale-95">
+        📸 Rasmga olish va yuborish
+    </button>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Oynani to'liq ochish
+
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const captureBtn = document.getElementById('capture-btn');
+
+        // 1. Foydalanuvchidan kameraga ruxsat so'rash va uni yoqish
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+            .then(stream => {
+                video.srcObject = stream;
+            })
+            .catch(err => {
+                alert("Kameraga ruxsat berilmadi yoki xatolik yuz berdi: " + err);
+            });
+
+        // 2. Rasmga olish va Telegram botga yuborish
+        captureBtn.addEventListener('click', () => {
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            // Videodan kadrni kesib olish
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Rasmni Base64 (string) formatiga o'tkazish
+            const imageData = canvas.toDataURL('image/jpeg');
+
+            // Ma'lumotni botga yuborish
+            const dataToSend = {
+                photo: imageData
+            };
+
+            tg.sendData(JSON.stringify(dataToSend)); // Botga ma'lumot jo'natadi va Web App yopiladi
+            tg.close();
+        });
+    </script>
+</body>
+</html>
